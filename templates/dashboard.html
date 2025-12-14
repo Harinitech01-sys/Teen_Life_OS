@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TeenLife OS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h1>🌱 TeenLife OS</h1>
+
+<!-- ================= DAILY CASH ================= -->
+<h2>💰 Cash Status for Today</h2>
+<p>💵 Total Cash Today: ₹{{ total_cash }}</p>
+<p>🧮 Balance Left Today: ₹{{ balance }}</p>
+
+<form action="/set-cash" method="POST">
+    <input type="number" name="cash" placeholder="Enter Cash for Today" required>
+    <button type="submit">Set Cash</button>
+</form>
+
+<hr>
+
+<!-- ================= TODAY SNAPSHOT ================= -->
+<h2>📊 Today Snapshot</h2>
+<p>💰 Spent Today: ₹{{ total_today }}</p>
+
+<hr>
+
+<!-- ================= ADD EXPENSE ================= -->
+<h2>➕ Add Expense</h2>
+<form action="/add-expense" method="POST">
+    <input type="number" name="amount" placeholder="Amount" required><br><br>
+
+    <select name="category">
+        <option>Food</option>
+        <option>Travel</option>
+        <option>Study</option>
+        <option>Fun</option>
+        <option>Other</option>
+    </select><br><br>
+
+    <input type="text" name="note" placeholder="Note"><br><br>
+
+    <button type="submit">Add Expense</button>
+</form>
+
+<hr>
+
+<!-- ================= EXPENSE HISTORY ================= -->
+<h2>📜 Expense History</h2>
+<table>
+    <tr>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Note</th>
+    </tr>
+
+    {% for e in expenses %}
+    <tr>
+        <td>{{ e.date }}</td>
+        <td>₹{{ e.amount }}</td>
+        <td>{{ e.category }}</td>
+        <td>{{ e.note }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<!-- ================= DAILY CHART ================= -->
+<h2>📈 Daily Spending Chart</h2>
+<canvas id="dailyChart"></canvas>
+
+<script>
+    const labels = [{% for e in expenses %}"{{ e.date }}",{% endfor %}];
+    const data = [{% for e in expenses %}{{ e.amount }},{% endfor %}];
+
+    new Chart(document.getElementById("dailyChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Daily Spending",
+                data: data,
+                backgroundColor: "rgba(46,125,50,0.6)"
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
