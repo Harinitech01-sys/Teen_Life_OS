@@ -4,28 +4,29 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-# ---------------- DAILY CASH FUNCTIONS ----------------
+# =====================================================
+# DAILY CASH FUNCTIONS
+# =====================================================
 def get_total_cash(today):
-    """Get cash available for today. Returns 0 if no entry."""
     try:
         with open("data/balance.csv", newline="") as file:
             reader = csv.DictReader(file)
             for row in reader:
-                if "date" in row and row["date"] == today:
+                if row.get("date") == today:
                     return float(row["total_cash"])
     except FileNotFoundError:
         pass
-    return 0  # default if file missing or no entry for today
+    return 0
 
 def update_total_cash(today, amount):
-    """Update cash for today; create new entry if not exists."""
     rows = []
     found = False
+
     try:
         with open("data/balance.csv", newline="") as file:
             reader = csv.DictReader(file)
             for row in reader:
-                if "date" in row and row["date"] == today:
+                if row.get("date") == today:
                     row["total_cash"] = str(amount)
                     found = True
                 rows.append(row)
@@ -36,19 +37,21 @@ def update_total_cash(today, amount):
         rows.append({"date": today, "total_cash": str(amount)})
 
     with open("data/balance.csv", "w", newline="") as file:
-        fieldnames = ["date", "total_cash"]
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer = csv.DictWriter(file, fieldnames=["date", "total_cash"])
         writer.writeheader()
         writer.writerows(rows)
 
-# ---------------- ROUTES ----------------
+# =====================================================
+# DASHBOARD
+# =====================================================
 @app.route("/")
 def dashboard():
-    expenses = []
-    total_today = 0
     today = datetime.now().strftime("%Y-%m-%d")
 
-    # Read expenses
+    # ---------- EXPENSES ----------
+    expenses = []
+    total_today = 0
+
     try:
         with open("data/expenses.csv", newline="") as file:
             reader = csv.DictReader(file)
@@ -59,18 +62,40 @@ def dashboard():
     except FileNotFoundError:
         pass
 
-    # Get today's cash and balance
     total_cash = get_total_cash(today)
     balance = total_cash - total_today
 
+    # ---------- STUDY ----------
+    today_study_hours = 0
+    subject_summary = {}
+
+    try:
+        with open("data/study.csv", newline="") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                hours = float(row["hours"])
+
+                if row["date"] == today:
+                    today_study_hours += hours
+
+                subject = row["subject"]
+                subject_summary[subject] = subject_summary.get(subject, 0) + hours
+    except FileNotFoundError:
+        pass
+
     return render_template(
         "dashboard.html",
-        expenses=expenses,
         total_today=total_today,
         total_cash=total_cash,
-        balance=balance
+        balance=balance,
+        today_study_hours=today_study_hours,
+        subject_summary=subject_summary,
+        expenses=expenses
     )
 
+# =====================================================
+# CASH ENTRY
+# =====================================================
 @app.route("/set-cash", methods=["POST"])
 def set_cash():
     cash = float(request.form["cash"])
@@ -78,6 +103,9 @@ def set_cash():
     update_total_cash(today, cash)
     return redirect("/")
 
+# =====================================================
+# ADD EXPENSE
+# =====================================================
 @app.route("/add-expense", methods=["POST"])
 def add_expense():
     amount = request.form["amount"]
@@ -85,21 +113,46 @@ def add_expense():
     note = request.form["note"]
     date = datetime.now().strftime("%Y-%m-%d")
 
-    # Add header if file doesn't exist
+    # Ensure expenses.csv exists
     try:
-        with open("data/expenses.csv", "r") as f:
+        with open("data/expenses.csv", "r"):
             pass
     except FileNotFoundError:
-        with open("data/expenses.csv", "w", newline="") as f:
-            writer = csv.writer(f)
+        with open("data/expenses.csv", "w", newline="") as file:
+            writer = csv.writer(file)
             writer.writerow(["date", "amount", "category", "note"])
 
-    # Append expense
     with open("data/expenses.csv", "a", newline="") as file:
         writer = csv.writer(file)
         writer.writerow([date, amount, category, note])
 
     return redirect("/")
 
+# =====================================================
+# ADD STUDY LOG (DAY 2)
+# =====================================================
+@app.route("/add-study", methods=["POST"])
+def add_study():
+    subject = request.form["subject"]
+    hours = request.form["hours"]
+    level = request.form["level"]
+    date = datetime.now().strftime("%Y-%m-%d")
+
+    # Ensure study.csv exists
+    try:
+        with open("data/study.csv", "r"):
+            pass
+    except FileNotFoundError:
+        with open("data/study.csv", "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["date", "subject", "hours", "level"])
+
+    with open("data/study.csv", "a", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([date, subject, hours, level])
+
+    return redirect("/")
+
+# =====================================================
 if __name__ == "__main__":
     app.run(debug=True)
