@@ -1,106 +1,125 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>TeenLife OS</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body class="pink-theme">
 
-<h1>🌱 TeenLife OS</h1>
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <h2>🌱 TeenLife OS</h2>
+
+    <div class="theme-buttons">
+        <button onclick="setTheme('pink')">🌸 Pink</button>
+        <button onclick="setTheme('black')">🖤 Black</button>
+        <button onclick="setTheme('gold')">✨ Gold</button>
+    </div>
+</nav>
 
 <!-- ================= DASHBOARD CARDS ================= -->
-<div style="display:flex; gap:20px; margin-bottom:20px;">
+<div class="card-container">
     <div class="card">
-        💰 Today Spending<br>
-        <b>₹{{ total_today }}</b>
+        💰 Today Spending
+        <h3>₹{{ total_today }}</h3>
     </div>
 
     <div class="card">
-        📚 Today Study<br>
-        <b>{{ today_study_hours }} hrs</b>
+        📚 Study Today
+        <h3>{{ today_study_hours }} hrs</h3>
     </div>
 
     <div class="card">
-        🔥 Habit Streak<br>
-        <b>Coming Soon</b>
+        🔥 Longest Streak
+        <h3>{{ longest_streak }} days</h3>
     </div>
 </div>
 
-<!-- ================= DAILY CASH ================= -->
-<h2>💰 Cash Status for Today</h2>
-<p>💵 Total Cash Today: ₹{{ total_cash }}</p>
-<p>🧮 Balance Left Today: ₹{{ balance }}</p>
+<!-- ================= INSIGHTS ================= -->
+<div class="insights">
+    <p>📊 Most Spent Category: <b>{{ most_spent_category }}</b></p>
+    <p>🏆 Best Study Day: <b>{{ best_study_day }}</b></p>
+</div>
 
-<form action="/set-cash" method="POST">
-    <input type="number" name="cash" placeholder="Enter Cash for Today" required>
-    <button type="submit">Set Cash</button>
+<hr>
+
+<!-- ================= HABIT TRACKER ================= -->
+<h2>🔥 Habit Tracker</h2>
+
+<form action="/add-habit" method="POST" class="simple-form">
+    <input type="text" name="habit" placeholder="New Habit" required>
+    <button>Add Habit</button>
 </form>
 
-<hr>
+<div class="habit-list">
+    {% for h in habits %}
+    <div class="habit-card">
+        <span>{{ h.habit }}</span>
 
-<!-- ================= TODAY SNAPSHOT ================= -->
-<h2>📊 Today Snapshot</h2>
-<p>💰 Spent Today: ₹{{ total_today }}</p>
+        <span class="badge 
+            {% if h.streak|int >= 7 %}gold
+            {% elif h.streak|int >= 3 %}green
+            {% else %}red
+            {% endif %}">
+            🔥 {{ h.streak }} days
+        </span>
 
-<hr>
-
-<!-- ================= ADD EXPENSE ================= -->
-<h2>➕ Add Expense</h2>
-<form action="/add-expense" method="POST">
-    <input type="number" name="amount" placeholder="Amount" required><br><br>
-
-    <select name="category">
-        <option>Food</option>
-        <option>Travel</option>
-        <option>Study</option>
-        <option>Fun</option>
-        <option>Other</option>
-    </select><br><br>
-
-    <input type="text" name="note" placeholder="Note"><br><br>
-
-    <button type="submit">Add Expense</button>
-</form>
+        <a href="/complete-habit/{{ h.habit }}" class="done-btn">✔</a>
+    </div>
+    {% endfor %}
+</div>
 
 <hr>
 
-<!-- ================= ACADEMIC TRACKER ================= -->
-<h2>📚 Academic Tracker</h2>
+<!-- ================= STUDY / ACADEMIC TRACKER ================= -->
+<h2>📚 Study Tracker</h2>
 
-<form action="/add-study" method="POST">
-    <input type="text" name="subject" placeholder="Subject" required><br><br>
-
-    <input type="number" step="0.5" name="hours" placeholder="Hours Studied" required><br><br>
-
+<form action="/add-study" method="POST" class="simple-form">
+    <input type="text" name="subject" placeholder="Subject" required>
+    <input type="number" name="hours" placeholder="Hours studied" step="0.1" required>
     <select name="level">
-        <option>Low</option>
+        <option>Easy</option>
         <option>Medium</option>
-        <option>High</option>
-    </select><br><br>
-
-    <button type="submit">Add Study</button>
+        <option>Hard</option>
+    </select>
+    <button>Add Study</button>
 </form>
 
-<h3>📊 Subject-wise Study Summary</h3>
+<h3>📊 Subject Summary</h3>
 <table>
     <tr>
         <th>Subject</th>
         <th>Total Hours</th>
     </tr>
-
     {% for subject, hours in subject_summary.items() %}
     <tr>
         <td>{{ subject }}</td>
-        <td>{{ hours }}</td>
+        <td>{{ hours }} hrs</td>
     </tr>
     {% endfor %}
 </table>
 
 <hr>
 
-<!-- ================= EXPENSE HISTORY ================= -->
+<!-- ================= EXPENSE FORM ================= -->
+<h2>➕ Add Expense</h2>
+<form action="/add-expense" method="POST" class="simple-form">
+    <input type="number" name="amount" placeholder="Amount" required>
+    <select name="category">
+        <option>Food</option>
+        <option>Travel</option>
+        <option>Study</option>
+        <option>Fun</option>
+        <option>Other</option>
+    </select>
+    <input type="text" name="note" placeholder="Note">
+    <button>Add</button>
+</form>
+
+<!-- ================= EXPENSE TABLE ================= -->
 <h2>📜 Expense History</h2>
 <table>
     <tr>
@@ -109,7 +128,6 @@
         <th>Category</th>
         <th>Note</th>
     </tr>
-
     {% for e in expenses %}
     <tr>
         <td>{{ e.date }}</td>
@@ -122,30 +140,20 @@
 
 <hr>
 
-<!-- ================= DAILY SPENDING CHART ================= -->
-<h2>📈 Daily Spending Chart</h2>
-<canvas id="dailyChart"></canvas>
+<!-- ================= PDF ================= -->
+<a href="/download-pdf" class="pdf-btn">📄 Download PDF Report</a>
 
+<!-- ================= THEME SCRIPT ================= -->
 <script>
-    const labels = [{% for e in expenses %}"{{ e.date }}",{% endfor %}];
-    const data = [{% for e in expenses %}{{ e.amount }},{% endfor %}];
+function setTheme(theme) {
+    document.body.className = theme + "-theme";
+    localStorage.setItem("theme", theme);
+}
 
-    new Chart(document.getElementById("dailyChart"), {
-        type: "bar",
-        data: {
-            labels: labels,
-            datasets: [{
-                label: "Daily Spending",
-                data: data,
-                backgroundColor: "rgba(46,125,50,0.6)"
-            }]
-        },
-        options: {
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
+window.onload = () => {
+    const saved = localStorage.getItem("theme");
+    if (saved) setTheme(saved);
+};
 </script>
 
 </body>

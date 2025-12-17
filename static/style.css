@@ -1,131 +1,164 @@
-/* ===== GLOBAL ===== */
-* {
-    box-sizing: border-box;
-}
-
+/* ===== BASE ===== */
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background-color: #f4f6f8;
-    padding: 20px;
     margin: 0;
-    color: #333;
-}
-
-/* ===== HEADINGS ===== */
-h1 {
-    color: #2e7d32;
-    text-align: center;
-    margin-bottom: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    transition: background 0.3s, color 0.3s;
 }
 
 h2 {
-    color: #1b5e20;
-    margin-top: 30px;
+    margin-left: 20px;
 }
 
-/* ===== CARDS ===== */
-.card {
-    background: white;
-    padding: 15px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-    margin-bottom: 15px;
+/* ===== NAVBAR ===== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 25px;
+    font-size: 20px;
 }
 
-/* ===== FORMS ===== */
-form {
-    background: white;
-    padding: 15px;
-    border-radius: 10px;
-    max-width: 400px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-}
-
-input, select {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 10px;
+.theme-buttons button {
+    margin-left: 8px;
+    padding: 6px 10px;
     border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-/* ===== BUTTON ===== */
-button {
-    background-color: #2e7d32;
-    color: white;
-    padding: 10px;
     border: none;
-    width: 100%;
-    border-radius: 6px;
-    font-size: 15px;
     cursor: pointer;
 }
 
-button:hover {
-    background-color: #1b5e20;
+/* ===== CARDS ===== */
+.card-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
 }
 
-/* ===== TABLE ===== */
-table {
-    border-collapse: collapse;
-    width: 100%;
-    background: white;
-    margin-top: 10px;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+.card {
+    flex: 1;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 18px;
 }
 
-th {
-    background-color: #2e7d32;
+/* ===== INSIGHTS ===== */
+.insights {
+    padding: 0 20px;
+    font-size: 18px;
+}
+
+/* ===== FORMS ===== */
+.simple-form {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px;
+}
+
+.simple-form input,
+.simple-form select,
+.simple-form button {
+    padding: 8px;
+    border-radius: 8px;
+}
+
+/* ===== HABITS ===== */
+.habit-list {
+    padding: 20px;
+}
+
+.habit-card {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
     color: white;
 }
 
+.green { background: #2ecc71; }
+.gold { background: #f1c40f; }
+.red { background: #e74c3c; }
+
+.done-btn {
+    text-decoration: none;
+    font-size: 18px;
+}
+
+/* ===== STUDY TRACKER ===== */
+table {
+    width: 90%;
+    margin: 20px;
+    border-collapse: collapse;
+}
+
 th, td {
-    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+}
+
+/* ===== EXPENSE TABLE ===== */
+table {
+    width: 90%;
+    margin: 20px;
+    border-collapse: collapse;
+}
+
+th, td {
     padding: 10px;
     text-align: center;
 }
 
-tr:nth-child(even) {
-    background-color: #f9f9f9;
-}
-
-/* ===== HR ===== */
-hr {
-    border: none;
-    height: 1px;
-    background: #ddd;
-    margin: 30px 0;
-}
-
-/* ===== CHART ===== */
-canvas {
-    background: white;
-    padding: 15px;
+/* ===== PDF BUTTON ===== */
+.pdf-btn {
+    margin: 20px;
+    display: inline-block;
+    padding: 10px 15px;
     border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    text-decoration: none;
 }
 
-/* ===== DARK MODE (FOR FUTURE) ===== */
-body.dark {
-    background-color: #121212;
-    color: #e0e0e0;
+/* ===== THEMES ===== */
+
+/* 🌸 PINK */
+.pink-theme {
+    background: #ffe6f0;
+    color: #4a0033;
+}
+.pink-theme .card,
+.pink-theme .habit-card {
+    background: white;
+}
+.pink-theme .navbar {
+    background: #ff8fb1;
 }
 
-body.dark h1,
-body.dark h2 {
-    color: #81c784;
+/* 🖤 BLACK */
+.black-theme {
+    background: #121212;
+    color: #f1f1f1;
+}
+.black-theme .card,
+.black-theme .habit-card {
+    background: #1f1f1f;
+}
+.black-theme .navbar {
+    background: #000;
 }
 
-body.dark .card,
-body.dark form,
-body.dark table,
-body.dark canvas {
-    background-color: #1e1e1e;
-    color: white;
+/* ✨ GOLD */
+.gold-theme {
+    background: #fff8dc;
+    color: #5a4200;
 }
-
-body.dark th {
-    background-color: #388e3c;
+.gold-theme .card,
+.gold-theme .habit-card {
+    background: #fff;
+}
+.gold-theme .navbar {
+    background: linear-gradient(90deg, gold, orange);
 }
